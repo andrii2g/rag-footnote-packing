@@ -1,0 +1,20 @@
+[
+  {
+    "id": "Q1",
+    "question": "When is a weekend camera loan due?",
+    "ranking": ["P1", "P7", "P6"],
+    "expected_answer": "Monday"
+  },
+  {
+    "id": "Q2",
+    "question": "What must camera and tripod kits include?",
+    "ranking": ["P2", "P3", "P8"],
+    "expected_answer": "A case and a strap"
+  },
+  {
+    "id": "Q3",
+    "question": "Where is the indoor return box?",
+    "ranking": ["P4", "P5", "P6"],
+    "expected_answer": "Beside reception"
+  }
+]
