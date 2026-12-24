@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+  <title>Footnote Packing · RAG context lab</title>
+  <style>{{STYLE}}</style>
+</head>
+<body>
+  <header>
+    <div class="wrap top">
+      <svg class="logo" width="36" height="36" viewBox="0 0 36 36" aria-hidden="true">
+        <rect x="1" y="1" width="34" height="34" rx="10" fill="#3158cd"/>
+        <path d="M8 22l10 5 10-5M8 17.5l10 5 10-5" stroke="white" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+        <path d="M7 13l11-5.5L29 13l-11 5.5Z" fill="white"/>
+      </svg>
+      <strong class="brand">Footnote Packing</strong>
+      <span class="subtitle">RAG context lab</span>
+      <button id="manual-button" aria-haspopup="dialog">
+        <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M12 6C9 4 6 4 2 5v14c4-1 7-1 10 1 3-2 6-2 10-1V5c-4-1-7-1-10 1v14"/></svg>
+        View manual
+      </button>
+    </div>
+  </header>
+  <main class="wrap">
+    <nav id="scenarios" aria-label="Choose a scenario"></nav>
+    <div class="settings">
+      <div>
+        <h1 id="question"></h1>
+        <div class="inputs">
+          <div class="ranking">Retrieval order <span id="ranking"></span></div>
+          <div class="expected">Expected answer <strong id="expected"></strong></div>
+        </div>
+      </div>
+      <div class="budget">
+        <div class="budget-title">
+          <label for="budget">Word budget</label>
+          <button id="restore" title="Reset to the default word budget" aria-label="Reset word budget">
+            <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M3 4v6h6M3 10a9 9 0 1 1 2 8"/></svg>
+          </button>
+          <div class="stepper">
+            <button id="less" aria-label="Decrease word budget">−</button>
+            <output id="value" for="budget"></output>
+            <button id="more" aria-label="Increase word budget">+</button>
+          </div>
+        </div>
+        <input id="budget" type="range" min="0" step="1">
+      </div>
+    </div>
+    <div id="comparison" aria-live="polite" aria-atomic="true"></div>
+    <details class="guide">
+      <summary>How the comparison works</summary>
+      <p>Both sides read the same ranked paragraphs from the fictional equipment loan manual. A paragraph costs one word per whitespace-separated word. Reference markers and labels are free.</p>
+      <p>The footnote strategy also counts each directly referenced note once, on its first use. Striped segments show these words. If the whole group cannot fit, the packer skips it and tries the next paragraph. A larger budget can sometimes let an earlier group displace a useful later paragraph.</p>
+      <p>Simple Python rules extract each answer from the admitted text. The expected answer is used only for grading. All results are computed locally, with no model or network calls.</p>
+    </details>
+    <noscript>Enable JavaScript to explore this offline report.</noscript>
+  </main>
+  <dialog id="manual" aria-labelledby="manual-name">
+    <div class="dialog-title">
+      <div>
+        <h2 id="manual-name">Equipment loan manual</h2>
+        <span>Fictional source document</span>
+      </div>
+      <form method="dialog"><button aria-label="Close manual" autofocus>×</button></form>
+    </div>
+    <div id="source"></div>
+  </dialog>
+  <script id="report-data" type="application/json">{{DATA}}</script>
+  <script>{{SCRIPT}}</script>
+</body>
+</html>

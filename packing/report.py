@@ -1,13 +1,16 @@
 """Prepare the offline report using the same Python rules at every budget."""
 
+import json
 from dataclasses import asdict
 from itertools import count
+from pathlib import Path
 
 from .answers import INSUFFICIENT, answer
 from .models import Manual, Question
 from .packer import pack, word_count
 
 DEFAULT_BUDGET = 18
+TEMPLATES = Path(__file__).resolve().parents[1] / "templates"
 
 
 def _runs(manual: Manual, question: Question, *, with_notes: bool) -> list[dict]:
@@ -62,3 +65,19 @@ def build_data(manual: Manual, questions: list[Question], budget: int = DEFAULT_
             for question in questions
         ],
     }
+
+
+def render_report(
+    manual: Manual, questions: list[Question], budget: int = DEFAULT_BUDGET
+) -> str:
+    """Return one self-contained document. Keep fixture text inside the JSON element."""
+    data = build_data(manual, questions, budget)
+    payload = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
+    template = (TEMPLATES / "report.html").read_text(encoding="utf-8")
+    style = (TEMPLATES / "report.css").read_text(encoding="utf-8")
+    script = (TEMPLATES / "report.js").read_text(encoding="utf-8")
+    return (
+        template.replace("{{STYLE}}", style)
+        .replace("{{SCRIPT}}", script)
+        .replace("{{DATA}}", payload)
+    )

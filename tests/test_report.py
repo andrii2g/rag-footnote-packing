@@ -1,9 +1,10 @@
+import json
 import unittest
 from dataclasses import replace
 from pathlib import Path
 
 from packing.parser import load_questions, parse_manual
-from packing.report import build_data
+from packing.report import build_data, render_report
 
 
 DATA = Path(__file__).resolve().parents[1] / "data"
@@ -50,3 +51,22 @@ class ReportDataTests(unittest.TestCase):
         self.assertEqual(q1["plain"][18]["status"], "mismatch")
         self.assertEqual(q1["grouped"][18]["status"], "match")
         self.assertEqual(q3["grouped"][20]["status"], "missing")
+
+    def test_report_is_self_contained_and_reproducible(self):
+        html = render_report(self.manual, self.questions)
+        self.assertEqual(render_report(self.manual, self.questions), html)
+        self.assertIn('<input id="budget"', html)
+        self.assertNotIn("<script src=", html)
+        self.assertNotIn("{{DATA}}", html)
+        self.assertNotIn("{{STYLE}}", html)
+        self.assertNotIn("{{SCRIPT}}", html)
+
+    def test_fixture_text_cannot_close_the_json_element(self):
+        text = "Question </script><b>one</b> & two"
+        question = replace(self.questions[0], question=text)
+        html = render_report(self.manual, [question], 20)
+        self.assertNotIn(text, html)
+        payload = html.split('<script id="report-data" type="application/json">')[1]
+        decoded = json.loads(payload.split("</script>")[0])
+        self.assertEqual(decoded["questions"][0]["question"], text)
+        self.assertEqual(decoded["budget"], 20)
